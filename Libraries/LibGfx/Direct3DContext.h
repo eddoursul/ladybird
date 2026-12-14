@@ -14,6 +14,7 @@
 #    include <AK/Optional.h>
 #    include <AK/RefCounted.h>
 
+struct ID3D11Device;
 struct ID3D12CommandQueue;
 struct ID3D12Device;
 struct IDXGIAdapter1;
@@ -27,6 +28,8 @@ public:
     IDXGIAdapter1* adapter() const;
     ID3D12Device* device() const;
     ID3D12CommandQueue* queue() const;
+    // A Direct3D 11 device on the same adapter, made the first time it is asked for.
+    ErrorOr<ID3D11Device*> d3d11_device();
     u64 adapter_luid() const;
 
 private:

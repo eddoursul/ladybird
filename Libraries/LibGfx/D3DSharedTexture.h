@@ -20,8 +20,8 @@ namespace Gfx {
 
 class Direct3DContext;
 
-// A DXGI_FORMAT_R8G8B8A8_UNORM render-target texture allocated on a shared heap so its NT handle
-// can be duplicated into another process and opened there (e.g. by the UI process via
+// A DXGI_FORMAT_R8G8B8A8_UNORM render-target texture made shareable on Direct3D 11 and opened on Direct3D 12, so its
+// NT handle can be duplicated into another process and opened there (e.g. by the UI process via
 // ID3D11Device1::OpenSharedResource1).
 class D3DSharedTexture final : public AtomicRefCounted<D3DSharedTexture> {
 public:

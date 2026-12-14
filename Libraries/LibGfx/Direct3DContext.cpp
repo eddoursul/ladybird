@@ -14,6 +14,7 @@
 
 #    include <AK/Windows.h>
 #    include <LibCore/Environment.h>
+#    include <d3d11.h>
 #    include <d3d12.h>
 #    include <dxgi1_4.h>
 
@@ -50,6 +51,7 @@ struct Direct3DContext::Impl {
     ComPtr<IDXGIAdapter1> adapter;
     ComPtr<ID3D12Device> device;
     ComPtr<ID3D12CommandQueue> queue;
+    ComPtr<ID3D11Device> d3d11_device;
 };
 
 Direct3DContext::Direct3DContext(NonnullOwnPtr<Impl> impl)
@@ -72,6 +74,18 @@ ID3D12Device* Direct3DContext::device() const
 ID3D12CommandQueue* Direct3DContext::queue() const
 {
     return m_impl->queue.Get();
+}
+
+ErrorOr<ID3D11Device*> Direct3DContext::d3d11_device()
+{
+    if (!m_impl->d3d11_device) {
+        D3D_FEATURE_LEVEL const feature_levels[] = { D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+        auto hr = D3D11CreateDevice(m_impl->adapter.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, 0, feature_levels,
+            array_size(feature_levels), D3D11_SDK_VERSION, &m_impl->d3d11_device, nullptr, nullptr);
+        if (FAILED(hr))
+            return Error::from_windows_error(hr);
+    }
+    return m_impl->d3d11_device.Get();
 }
 
 u64 Direct3DContext::adapter_luid() const
